@@ -1,0 +1,53 @@
+{% assign s = app.metafields.consentclick.settings.value %}
+{% assign show_banner = true %}
+{% if s != blank and s.enabled == false %}
+  {% assign show_banner = false %}
+{% endif %}
+{% assign bg = s.bgColor | default: '#222222' %}
+{% assign txt = s.textColor | default: '#ffffff' %}
+{% assign accept = s.acceptColor | default: '#4CAF50' %}
+
+{% if show_banner %}
+<div id="consentclick-banner" style="
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: {{ bg }};
+  color: {{ txt }};
+  padding: 16px; display: flex; justify-content: space-between;
+  align-items: center; z-index: 9999;">
+  <p style="margin: 0;">We use cookies to improve your experience. Do you accept?</p>
+  <div>
+    <button id="consentclick-accept" style="
+      background: {{ accept }}; color: #fff;
+      border: none; padding: 8px 16px; margin-right: 8px; cursor: pointer;">
+      Accept
+    </button>
+    <button id="consentclick-decline" style="
+      background: transparent; color: {{ txt }};
+      border: 1px solid {{ txt }}; padding: 8px 16px; cursor: pointer;">
+      Decline
+    </button>
+  </div>
+</div>
+
+<script>
+    if (document.cookie.indexOf('consentclick_choice=') !== -1) {
+    document.getElementById('consentclick-banner').style.display = 'none';
+  }
+  document.getElementById('consentclick-accept').addEventListener('click', function() {
+    document.cookie = "consentclick_choice=accepted; path=/; max-age=31536000";
+    document.getElementById('consentclick-banner').style.display = 'none';
+  });
+  document.getElementById('consentclick-decline').addEventListener('click', function() {
+    document.cookie = "consentclick_choice=declined; path=/; max-age=31536000";
+    document.getElementById('consentclick-banner').style.display = 'none';
+  });
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Cookie Banner",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
